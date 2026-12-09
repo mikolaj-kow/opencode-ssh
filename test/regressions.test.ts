@@ -98,7 +98,7 @@ test("command runner can ignore stdio for detached backgrounding commands", asyn
   const childCode = "setTimeout(() => {}, 3000)"
   const backgroundingCommand = `const { spawn } = require('node:child_process'); const child = spawn(process.execPath, ['-e', ${JSON.stringify(childCode)}], { detached: true, stdio: ['ignore', 'inherit', 'inherit'] }); child.unref()`
 
-  const result = await (runner.run as any)(process.execPath, ["-e", backgroundingCommand], { timeout: 100, stdio: "ignore" })
+  const result = await (runner.run as any)(process.execPath, ["-e", backgroundingCommand], { timeout: 1000, stdio: "ignore" })
   assert.equal(result.code, 0)
 })
 

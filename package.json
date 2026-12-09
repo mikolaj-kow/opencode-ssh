@@ -1,6 +1,6 @@
 {
   "name": "opencode-ssh",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "OpenCode plugin for persistent SSH shell sessions and SSHFS workspaces",
   "type": "module",
   "main": "./dist/src/index.js",
@@ -14,13 +14,13 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/bedasrv/opencode-ssh"
+    "url": "https://github.com/REPLACE_ME/opencode-ssh.git"
   },
   "engines": {
     "opencode": "0.0.0-dev-202608311804"
   },
   "dependencies": {
-    "@opencode-ai/plugin": "0.0.0-dev-202608311804",
+    "@opencode-ai/plugin": "^1.18.29",
     "node-pty": "^1.1.0",
     "zod": "4.1.8"
   },
@@ -32,5 +32,8 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "tsc && node --test dist/test/*.test.js"
+  },
+  "allowScripts": {
+    "node-pty@1.1.0": true
   }
 }

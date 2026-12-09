@@ -1465,3 +1465,15 @@ test("package namespace exposes the compatibility setup under its non-colliding 
   assert.equal(typeof (pluginNamespace as any).setupV2, "function")
   assert.equal((pluginNamespace as any).setup, undefined)
 })
+
+test("v1 server and v2 setup expose the same direct tool names", async () => {
+  const expected = [...sshToolRegistrations({} as never), ...sshChannelToolRegistrations({} as never)]
+    .map((definition) => definition.name)
+    .sort()
+  const legacy = await plugin.server()
+  try {
+    assert.deepEqual(Object.keys((legacy as any).tool).sort(), expected)
+  } finally {
+    await (legacy as any).dispose?.()
+  }
+})

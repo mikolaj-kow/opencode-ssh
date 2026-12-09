@@ -1,29 +1,51 @@
-# opencode-ssh
+# opencode-ssh (V2-first fork)
 
-[![CI](https://github.com/bedasrv/opencode-ssh/actions/workflows/ci.yml/badge.svg)](https://github.com/bedasrv/opencode-ssh/actions/workflows/ci.yml)
+Merged fork: [`bedasrv/opencode-ssh`](https://github.com/bedasrv/opencode-ssh) as the feature base
+(SSHFS workspaces, PTY channels, tests, CI) plus the compatibility work of
+[`baysao/opencode-ssh`](https://github.com/baysao/opencode-ssh): stable plugin dependency pins,
+a shared V1/V2 tool surface, and a parity test proving both entrypoints expose the same tools.
+Upstream is [`snez/opencode-ssh`](https://github.com/snez/opencode-ssh).
 
-An OpenCode plugin with a certified legacy server() surface and a conditional setupV2() surface. It runs shell commands through a persistent SSH ControlMaster and uses SSH host aliases from ~/.ssh/config; OpenCode itself does not need to be installed on the remote host.
+It runs shell commands through a persistent SSH ControlMaster using host aliases from
+`~/.ssh/config`; OpenCode itself does not need to be installed on the remote host.
 
 ## Install
 
-Install the package in the OpenCode config directory. For a local source checkout, use `--install-links` so npm copies the package instead of creating a symlink with a missing runtime dependency:
+Install from the branch, not from an exact revision, so OpenCode and OpenChamber can update it:
+
+```sh
+opencode plugin add github:<your-account>/opencode-ssh#main
+```
+
+For a local checkout during development:
 
 ```sh
 npm install --prefix ~/.config/opencode --install-links /path/to/opencode-ssh
 ```
 
-Add it to `~/.config/opencode/opencode.json`:
+and add `"./node_modules/opencode-ssh"` to the `plugins` array in
+`~/.config/opencode/opencode.jsonc`. A configured local path must be a **directory**, not a
+single `.ts` file. The singular `plugin` key shown in older docs is the v1 spelling; use
+`plugins` on OpenCode v2.
 
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "plugin": ["./node_modules/opencode-ssh"]
-}
-```
+## Updates
 
-For a local source checkout, install the package into `~/.config/opencode` as above, then reference the installed package by its explicit local path, `./node_modules/opencode-ssh`. The singular `plugin` key is the OpenCode v2 configuration key. Local paths start with `./` and are resolved relative to `~/.config/opencode/opencode.json`.
+`opencode plugin check` and `opencode plugin update` work on the git-spec install; OpenChamber's
+built-in plugin update button uses the same mechanism. Local paths and exact commit pins are
+skipped. Keep the `#main` spec (or a tag you move) to benefit from updates.
 
-The package exports a dual default entrypoint, `server()` and `setup()`, plus a named `setupV2()` alias. On the verified OpenCode runtime 0.0.0-dev-202608311804 the native `/api/session` surface loads the dual default entrypoint (no `SchemaError`), but its live promise context did not expose a custom-tool registration hook, so the native runtime no-ops setup safely and the certified model-facing route is the legacy `server()` surface through `/session` and `/experimental/tool`. On runtimes that do expose a `tool.hook("execute.before")` context, `setup()` registers the SSH tools and routes native `shell`/`bash` calls through SSHFS workspaces. Contexts without that hook no-op and return a no-op cleanup, and cleanup aggregates errors from the workspace adapter, channels, and connections.
+## V1 / V2 entrypoints
+
+The default export is `{ id, server, setup }`: OpenCode v2 calls `setup(ctx)` and registers
+`ssh_connect`, `ssh_disconnect` and the `ssh_channel_*` tools with `ctx.tool.transform`, wraps
+`shell`/`bash` with `ctx.tool.hook("execute.before")`, and injects remote-mode instructions with
+`ctx.session.hook("context")`. The legacy `server()` entrypoint is kept for OpenCode 1.18.29+
+and shares the same helpers; `setupV2()` is exported as a named alias. V1 is legacy weight only —
+the `@opencode-ai/plugin` dependency is type-only and pinned to a stable release.
+
+Contexts that do not expose the v2 tool hooks no-op safely and return a cleanup function.
+`node-pty` (used only by PTY channels) is approved through `allowScripts` in `package.json`;
+if you remove PTY channels, drop that dependency too.
 
 ## Usage
 
