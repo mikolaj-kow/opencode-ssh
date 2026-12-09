@@ -17,7 +17,7 @@
     "url": "https://github.com/mikolaj-kow/opencode-ssh.git"
   },
   "engines": {
-    "opencode": "0.0.0-dev-202608311804"
+    "opencode": ">=1.18.29"
   },
   "dependencies": {
     "@opencode-ai/plugin": "^1.18.29",
